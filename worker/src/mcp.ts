@@ -213,12 +213,12 @@ function buildServer(apiKey: string): McpServer {
     "create_prompt",
     {
       title: "Create prompt",
-      description: `Create a new tracked prompt for a project. This uses account credits and returns 402 if credits are insufficient. models: list of model IDs (${MODELS}). frequency: 1=daily, 2=twice weekly, 7=weekly. prompt_string: max 500 characters and cannot be changed after creation. Returns the new prompt_id.`,
+      description: `Create a new tracked prompt for a project. This uses account credits and returns 402 if credits are insufficient. models: list of model IDs (${MODELS}). frequency: 1=daily, 2=every 2 days, 7=weekly. prompt_string: max 500 characters and cannot be changed after creation. Returns the new prompt_id.`,
       inputSchema: {
         project_id,
         prompt_string: z.string().min(1).max(500),
         models: z.array(z.number().int()).min(1).describe(`Model IDs: ${MODELS}`),
-        frequency: z.number().int().describe("1=daily, 2=twice weekly, 7=weekly"),
+        frequency: z.number().int().describe("1=daily, 2=every 2 days, 7=weekly"),
         audience: z.number().int().default(0).describe("Audience identifier integer (default 0)"),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
@@ -232,7 +232,7 @@ function buildServer(apiKey: string): McpServer {
     {
       title: "Update prompt",
       description:
-        "Update an existing prompt. The prompt_string cannot be changed after creation. Only supply the fields you want to update. frequency: 1=daily, 2=twice weekly, 7=weekly. active: 1=running, 0=paused, 2=deleted.",
+        "Update an existing prompt. The prompt_string cannot be changed after creation. Only supply the fields you want to update. frequency: 1=daily, 2=every 2 days, 7=weekly. active: 1=running, 0=paused, 2=deleted.",
       inputSchema: {
         project_id,
         prompt_id: z.number().int(),

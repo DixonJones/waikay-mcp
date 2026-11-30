@@ -126,7 +126,7 @@ async def create_prompt(
     - models: list of model IDs to track. Options:
         1=Sonar, 3=ChatGPT, 5=Claude, 100=Gemini,
         101=AI Mode (scraped), 102=ChatGPT (scraped), 103=Gemini (scraped), 104=Copilot (scraped)
-    - frequency: 1=daily, 2=twice weekly, 7=weekly
+    - frequency: 1=daily, 2=every 2 days, 7=weekly
     - audience: audience identifier integer (default 0)
     - prompt_string: max 500 characters; cannot be changed after creation
     Returns the new prompt_id, or 402 if the account has insufficient credits.
@@ -152,7 +152,7 @@ async def update_prompt(
     """
     Update an existing prompt. The prompt_string cannot be changed after creation.
     Only supply the fields you want to update.
-    - frequency: 1=daily, 2=twice weekly, 7=weekly
+    - frequency: 1=daily, 2=every 2 days, 7=weekly
     - active: 1=running, 0=paused, 2=deleted
     """
     body: dict = {}

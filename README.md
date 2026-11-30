@@ -2,7 +2,7 @@
 
 An MCP (Model Context Protocol) server for the [Waikay](https://waikay.io) brand visibility API. Gives Claude and other MCP-compatible AI assistants full interactive access to your Waikay account — query brand visibility across AI models, manage tracked prompts, and analyse citations, all in conversation.
 
-Built by [Dixon Jones](https://github.com/DixonJones).
+Built by [Dixon Jones](https://github.com/DixonJones). Setup guide and examples: [waikay.io/mcp](https://waikay.io/mcp).
 
 ---
 
@@ -238,7 +238,7 @@ create_prompt(project_id, prompt_string, models, frequency, audience?)
 | `project_id` | int | Yes | From `list_projects` |
 | `prompt_string` | str | Yes | Max 500 characters; cannot be changed after creation |
 | `models` | list[int] | Yes | Model IDs to track — see table below |
-| `frequency` | int | Yes | `1`=daily, `2`=twice weekly, `7`=weekly |
+| `frequency` | int | Yes | `1`=daily, `2`=every 2 days, `7`=weekly |
 | `audience` | int | No | Audience identifier (default `0`) |
 
 Returns the new `prompt_id`, or a 402 error if your account has insufficient credits.
@@ -257,7 +257,7 @@ update_prompt(project_id, prompt_id, models?, frequency?, audience?, active?)
 | `project_id` | int | Yes | From `list_projects` |
 | `prompt_id` | int | Yes | From `list_prompts` |
 | `models` | list[int] | No | Replace the tracked model list |
-| `frequency` | int | No | `1`=daily, `2`=twice weekly, `7`=weekly |
+| `frequency` | int | No | `1`=daily, `2`=every 2 days, `7`=weekly |
 | `audience` | int | No | Update audience identifier |
 | `active` | int | No | `1`=running, `0`=paused, `2`=deleted |
 
