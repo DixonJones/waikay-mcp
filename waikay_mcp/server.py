@@ -238,8 +238,10 @@ async def _load_reports(project_id: int) -> list[dict]:
 @mcp.tool()
 async def list_topic_reports(project_id: int) -> dict:
     """
-    List the topic reports (content gap analyses with action plans) available for a project,
-    with the date each was last updated. Use this first to find the exact topic name, then call
+    List the action plans for a project. Each action plan is built from a topic report (a content
+    gap analysis), so the two terms mean the same thing here. Returns one entry per topic with the
+    date it was last updated. Use this first when the user asks about action plans, GEO action
+    plans, topic reports or content gap analyses, to find the exact topic name, then call
     get_topic_report. It is much smaller than get_overview.
     """
     reports = await _load_reports(project_id)
@@ -253,9 +255,12 @@ async def list_topic_reports(project_id: int) -> dict:
 @mcp.tool()
 async def get_topic_report(project_id: int, topic: str, section: str | None = None) -> dict:
     """
-    Get the full contents of a topic report for a project: the content gap analysis and action
-    plan, including the competitive landscape, content gaps, topic coverage gaps, recommendations,
-    implementation priorities, AI scores and backlinks. Use list_topic_reports to find topic names.
+    Get the GEO action plan for a topic, which is built from its topic report (content gap
+    analysis). Use this when the user asks for an action plan, a topic report, a content gap
+    analysis, or what to fix or write for a topic. Returns the competitive landscape, content gaps,
+    topic coverage gaps, recommendations (new content, enhancements, structural improvements),
+    implementation priorities by timeframe, AI scores and backlinks. Use list_topic_reports to
+    find topic names.
     - topic: topic name; case does not matter and a unique partial name also works
     - section: optional, return only this part (for example recommendations, content_gaps,
       topic_coverage_gaps, implementation_priority, backlinks)

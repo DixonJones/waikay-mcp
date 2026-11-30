@@ -103,9 +103,9 @@ function buildServer(apiKey: string): McpServer {
   server.registerTool(
     "list_topic_reports",
     {
-      title: "List topic reports",
+      title: "List action plans (topic reports)",
       description:
-        "List the topic reports (content gap analyses with action plans) available for a project, with the date each was last updated. Use this first to find the exact topic name, then call get_topic_report. It is much smaller than get_overview.",
+        "List the action plans for a project. Each action plan is built from a topic report (a content gap analysis), so the two terms mean the same thing here. Returns one entry per topic with the date it was last updated. Use this first when the user asks about action plans, GEO action plans, topic reports or content gap analyses, to find the exact topic name, then call get_topic_report. It is much smaller than get_overview.",
       inputSchema: { project_id },
       annotations: readOnly,
     },
@@ -127,9 +127,9 @@ function buildServer(apiKey: string): McpServer {
   server.registerTool(
     "get_topic_report",
     {
-      title: "Get topic report",
+      title: "Get action plan (topic report)",
       description:
-        "Get the full contents of a topic report for a project: the content gap analysis and action plan, including the competitive landscape, content gaps, topic coverage gaps, recommendations, implementation priorities, AI scores and backlinks. Use list_topic_reports to find topic names. Optionally pass a section (for example recommendations, content_gaps, topic_coverage_gaps, implementation_priority, backlinks) to get just that part.",
+        "Get the GEO action plan for a topic, which is built from its topic report (content gap analysis). Use this when the user asks for an action plan, a topic report, a content gap analysis, or what to fix or write for a topic. Returns the competitive landscape, content gaps, topic coverage gaps, recommendations (new content, enhancements, structural improvements), implementation priorities by timeframe, AI scores and backlinks. Use list_topic_reports to find topic names. Optionally pass a section (for example recommendations, content_gaps, topic_coverage_gaps, implementation_priority, backlinks) to get just that part.",
       inputSchema: {
         project_id,
         topic: z.string().min(1).describe("Topic name from list_topic_reports. Case does not matter; a unique partial name also works."),

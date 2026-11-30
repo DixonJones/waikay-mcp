@@ -186,7 +186,7 @@ get_scores(project_id)
 ---
 
 ### `list_topic_reports`
-List the topic reports (content gap analyses with action plans) available for a project, with the date each was last updated. Use it to find the exact topic name before calling `get_topic_report`. It is much smaller than `get_overview`.
+List the action plans for a project. Each action plan is built from a topic report (a content gap analysis), so the two terms mean the same thing here. Returns one entry per topic with the date it was last updated. Use it to find the exact topic name before calling `get_topic_report`. It is much smaller than `get_overview`.
 
 ```
 list_topic_reports(project_id)
@@ -195,7 +195,7 @@ list_topic_reports(project_id)
 ---
 
 ### `get_topic_report`
-Get the full contents of a topic report: the content gap analysis and action plan, including the competitive landscape, content gaps, topic coverage gaps, recommendations, implementation priorities, AI scores and backlinks. The server reads the report file for you, so the assistant never has to open a link itself.
+Get the GEO action plan for a topic, which is built from its topic report (content gap analysis). It includes the competitive landscape, content gaps, topic coverage gaps, recommendations, implementation priorities, AI scores and backlinks. The server reads the report file for you, so the assistant never has to open a link itself.
 
 ```
 get_topic_report(project_id, topic, section?)
