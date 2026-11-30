@@ -26,7 +26,7 @@ Built by [Dixon Jones](https://github.com/DixonJones).
 | Works in | Claude, ChatGPT and any client that supports remote MCP servers | Claude Desktop, Claude Code and other local MCP clients |
 | Your API key | Pasted once on a sign-in page | Stored in your own config file |
 
-Both need a Waikay account on **Level 2 or above** ($69.95/month) and your Waikay API key (from [account settings](https://app.waikay.io)). Both offer the same nine tools, described below.
+Both need a Waikay account (the API and MCP are available on all plans) and your Waikay API key (from [account settings](https://app.waikay.io)). Both offer the same eleven tools, described below.
 
 ---
 
@@ -182,6 +182,32 @@ AI knowledge scores by model and date over a 365-day window. Project level only.
 ```
 get_scores(project_id)
 ```
+
+---
+
+### `list_topic_reports`
+List the topic reports (content gap analyses with action plans) available for a project, with the date each was last updated. Use it to find the exact topic name before calling `get_topic_report`. It is much smaller than `get_overview`.
+
+```
+list_topic_reports(project_id)
+```
+
+---
+
+### `get_topic_report`
+Get the full contents of a topic report: the content gap analysis and action plan, including the competitive landscape, content gaps, topic coverage gaps, recommendations, implementation priorities, AI scores and backlinks. The server reads the report file for you, so the assistant never has to open a link itself.
+
+```
+get_topic_report(project_id, topic, section?)
+```
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `project_id` | int | Yes | From `list_projects` |
+| `topic` | str | Yes | Topic name from `list_topic_reports`. Case does not matter, and a unique partial name works |
+| `section` | str | No | Return only one part of the report, for example `recommendations`, `content_gaps`, `topic_coverage_gaps`, `implementation_priority` or `backlinks`. If the name is wrong, the error lists the sections that exist |
+
+Reports over about 150,000 characters are cut off with a note asking you to request a section instead.
 
 ---
 

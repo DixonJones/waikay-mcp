@@ -1,7 +1,8 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { z } from "zod";
-import { waikay } from "./waikay";
+import { fetchReportText, waikay } from "./waikay";
+import { capText, findReport, isAllowedReportUrl, parseReports, pickSection } from "./reports";
 
 const MODELS =
   "1=Sonar, 3=ChatGPT, 5=Claude, 100=Gemini, 101=AI Mode (scraped), 102=ChatGPT (scraped), 103=Gemini (scraped), 104=Copilot (scraped)";
@@ -84,6 +85,107 @@ function buildServer(apiKey: string): McpServer {
       annotations: readOnly,
     },
     ({ project_id }) => run("GET", "/api/track", { project: project_id, source: "scores" }),
+  );
+
+  const fail = (message: string): ToolResult => ({ isError: true, content: [{ type: "text", text: message }] });
+  const ok = (value: unknown): ToolResult => ({ content: [{ type: "text", text: JSON.stringify(value) }] });
+
+  /** Look up a project's topic reports through the user's own key. */
+  const loadReports = async (projectId: number) => {
+    const r = await waikay(apiKey, "GET", "/api/track", { project: projectId, source: "overview" });
+    if (!r.ok) {
+      const detail = typeof r.body === "string" ? r.body : JSON.stringify(r.body);
+      return { error: fail(`Waikay API returned ${r.status}: ${detail}`) };
+    }
+    return { reports: parseReports(r.body) };
+  };
+
+  server.registerTool(
+    "list_topic_reports",
+    {
+      title: "List topic reports",
+      description:
+        "List the topic reports (content gap analyses with action plans) available for a project, with the date each was last updated. Use this first to find the exact topic name, then call get_topic_report. It is much smaller than get_overview.",
+      inputSchema: { project_id },
+      annotations: readOnly,
+    },
+    async ({ project_id }) => {
+      try {
+        const { reports, error } = await loadReports(project_id);
+        if (error) return error;
+        return ok({
+          project_id,
+          count: reports!.length,
+          topics: reports!.map((r) => ({ topic: r.topic, updated: r.updated })),
+        });
+      } catch (e) {
+        return fail(`Request to Waikay failed: ${String(e)}`);
+      }
+    },
+  );
+
+  server.registerTool(
+    "get_topic_report",
+    {
+      title: "Get topic report",
+      description:
+        "Get the full contents of a topic report for a project: the content gap analysis and action plan, including the competitive landscape, content gaps, topic coverage gaps, recommendations, implementation priorities, AI scores and backlinks. Use list_topic_reports to find topic names. Optionally pass a section (for example recommendations, content_gaps, topic_coverage_gaps, implementation_priority, backlinks) to get just that part.",
+      inputSchema: {
+        project_id,
+        topic: z.string().min(1).describe("Topic name from list_topic_reports. Case does not matter; a unique partial name also works."),
+        section: z
+          .string()
+          .optional()
+          .describe("Optional: return only this section of the report, such as recommendations or content_gaps."),
+      },
+      annotations: { readOnlyHint: true, openWorldHint: true },
+    },
+    async ({ project_id, topic, section }) => {
+      try {
+        const { reports, error } = await loadReports(project_id);
+        if (error) return error;
+        const { report, matches } = findReport(reports!, topic);
+        const names = (list: { topic: string }[]) => list.map((r) => r.topic).join("; ");
+        if (!report) {
+          return fail(
+            matches.length > 1
+              ? `More than one topic matches "${topic}": ${names(matches)}. Use the exact name.`
+              : `No topic report matches "${topic}". Available topics: ${names(reports!) || "none"}.`,
+          );
+        }
+        if (!isAllowedReportUrl(report.url)) return fail("The report link for this topic is not a Waikay report address, so it was not fetched.");
+
+        const file = await fetchReportText(report.url);
+        if (!file.ok) return fail(`The report file for "${report.topic}" could not be fetched (HTTP ${file.status}). Try again shortly.`);
+
+        let payload: unknown;
+        try {
+          payload = JSON.parse(file.text);
+        } catch {
+          return fail(`The report file for "${report.topic}" is not valid JSON.`);
+        }
+
+        if (section) {
+          const { value, available } = pickSection(payload, section);
+          if (value === undefined) return fail(`This report has no section "${section}". Sections: ${available.join(", ")}.`);
+          payload = { topic: report.topic, updated: report.updated, section, content: value };
+        } else {
+          payload = { topic: report.topic, updated: report.updated, report: payload };
+        }
+
+        const { text, truncated } = capText(JSON.stringify(payload));
+        return {
+          content: [
+            { type: "text", text },
+            ...(truncated
+              ? [{ type: "text" as const, text: "Note: this report was too large and has been cut off. Call again with a section to get a specific part." }]
+              : []),
+          ],
+        };
+      } catch (e) {
+        return fail(`Request to Waikay failed: ${String(e)}`);
+      }
+    },
   );
 
   server.registerTool(

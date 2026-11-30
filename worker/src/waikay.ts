@@ -1,5 +1,11 @@
 export const BASE_URL = "https://app.waikay.io";
 
+/** Fetch one published topic report file. The caller must have checked the URL is allowed. */
+export async function fetchReportText(url: string): Promise<{ ok: boolean; status: number; text: string }> {
+  const resp = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+  return { ok: resp.ok, status: resp.status, text: await resp.text() };
+}
+
 export interface WaikayResult {
   ok: boolean;
   status: number;
