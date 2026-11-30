@@ -4,10 +4,12 @@ build-backend = "hatchling.build"
 
 [project]
 name = "waikay-mcp"
-version = "0.3.0"
+version = "0.4.0"
 description = "MCP server for the Waikay brand visibility API"
 readme = "README.md"
 license = { text = "GPL-3.0" }
+authors = [{ name = "Dixon Jones" }]
+keywords = ["mcp", "model-context-protocol", "waikay", "ai-visibility", "geo"]
 requires-python = ">=3.10"
 dependencies = [
     "mcp>=1.0.0",
@@ -18,5 +20,13 @@ dependencies = [
 waikay-mcp = "waikay_mcp:main"
 
 [project.urls]
-Homepage = "https://github.com/DixonJones/waikay-mcp"
+Homepage = "https://waikay.io/mcp"
+Source = "https://github.com/DixonJones/waikay-mcp"
 Issues = "https://github.com/DixonJones/waikay-mcp/issues"
+
+# Only ship the Python package. Keep the hosted Worker (worker/) and any drafts out of the release.
+[tool.hatch.build.targets.sdist]
+include = ["/waikay_mcp", "/README.md", "/LICENSE", "/pyproject.toml"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["waikay_mcp"]
