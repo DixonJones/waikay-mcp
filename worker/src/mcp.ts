@@ -30,7 +30,8 @@ function buildServer(apiKey: string): McpServer {
     }
   };
 
-  const readOnly = { readOnlyHint: true, openWorldHint: false } as const;
+  // Every tool declares all three hints explicitly, as OpenAI's guidelines require.
+  const readOnly = { readOnlyHint: true, destructiveHint: false, openWorldHint: false } as const;
   const project_id = z.number().int().describe("Waikay project ID (from list_projects)");
   const prompt_id = z.number().int().optional().describe("Omit for project-level aggregation, or supply a prompt ID");
 
@@ -138,7 +139,7 @@ function buildServer(apiKey: string): McpServer {
           .optional()
           .describe("Optional: return only this section of the report, such as recommendations or content_gaps."),
       },
-      annotations: { readOnlyHint: true, openWorldHint: true },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
     },
     async ({ project_id, topic, section }) => {
       try {
