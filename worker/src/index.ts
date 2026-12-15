@@ -13,6 +13,10 @@ interface Props extends Record<string, unknown> {
 
 const SCOPES = ["mcp:read", "mcp:write"];
 
+// Domain verification for the OpenAI plugin directory. OpenAI asks for this exact token, as plain text,
+// at /.well-known/openai-apps-challenge on the MCP host. It is meant to be public.
+const OPENAI_APPS_CHALLENGE = "f-l0cDm6K2964fxcrvwkezH1AnAFKVi2BGjMEfBwrIo";
+
 const escapeHtml = (v: string) => v.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 function page(details: ConsentDescription, handle: string, error?: string): string {
@@ -113,6 +117,11 @@ const defaultHandler = {
   async fetch(request: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(request.url);
     if (pathname === "/authorize") return authorize(request, env);
+    if (pathname === "/.well-known/openai-apps-challenge") {
+      return new Response(OPENAI_APPS_CHALLENGE, {
+        headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+      });
+    }
     if (pathname === "/" || pathname === "/health") {
       return new Response("Waikay MCP server. Connect at /mcp.", { headers: { "Content-Type": "text/plain" } });
     }
